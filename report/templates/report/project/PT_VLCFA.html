@@ -1,0 +1,129 @@
+{% extends "report/layout.html" %} 
+{% block content %} 
+
+<style>
+    /*table表格宽度固定，同时td内容过长也不会被撑开*/
+    table{
+        table-layout:fixed;
+        word-break:break-all;
+        width: 1300px;
+    } 
+</style>
+
+<body>
+    <div class="container">
+        <!-- 1 验证基本信息展示 -->
+        <div class="basicinfo">
+            <!-- 标题 -->
+            <h2>验证基本信息</h2>
+            <br>
+
+            <!-- 仪器型号 -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">仪器型号</label>
+                        <input type="email" class="form-control" value="{{InstrumentNum}}" name="InstrumentNum" readonly>
+                    </div> 
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">验证时机</label>
+                        <input type="email" class="form-control" value="{{verifyoccasion}}" name="verifyoccasion" readonly>
+                    </div> 
+                </div>
+            </div>
+
+            <!-- 检测平台及检测项目 -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">检测平台</label>
+                        <input type="email" class="form-control" value="{{DetectionPlatform}}" name="DetectionPlatform" readonly>
+                    </div> 
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">检测项目</label>
+                        <input type="email" class="form-control" value="{{Project}}" name="Project" readonly>
+                    </div> 
+                </div>
+            </div>
+            
+            <!-- 仪器平台及仪器厂家 -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">仪器平台</label>
+                        <input type="email" class="form-control" value="{{InstrumentPlatform}}" name="InstrumentPlatform" readonly>
+                    </div> 
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">仪器厂家</label>
+                        <input type="email" class="form-control" value="{{InstrumentFactory}}" name="InstrumentFactory" readonly>
+                    </div>
+                </div>
+            </div>
+        </div> 
+
+        <!-- 报告编号  -->
+        
+
+        <!-- 2 分界线 -->
+        <h1 class="page-header"></h1>
+
+        <!-- 3 验证结果展示 -->
+        <h2>验证指标：PT</h2>
+        <br>
+
+        <form method="post" action="{% url 'PT_AACCsave' %}">
+            {% csrf_token %}
+            <input hidden = "hidden" value="{{Lid}}" name="Lid" id="Lid">
+            <input hidden = "hidden" value="{{Result.PT_num}}" name="PT_num" id="PT_num">
+            {% for compound, values in Result.data.items %}
+                <h2><input type="hidden" name="norm" value="{{ compound }}">{{ compound }}</h2>
+                <table border="1" cellpadding="8">
+                    <tr>
+                        <th>样本编号</th>
+                        <th>结果 (ng/mL)</th>
+                        <th>下限 (ng/mL)</th>
+                        <th>上限 (ng/mL)</th>
+                        <th>判读</th>
+                        <th>CDC判读</th>
+                    </tr>
+                    {% for sample in values.samples.itertuples %}
+                        <tr>
+                            <td><input type="hidden" name="Experimentnum" value="{{ sample.1 }}">{{ sample.1 }}</td>
+                            <td><input type="hidden" name="value" value="{{ sample.2 }}">{{ sample.2 }}</td>
+                            <td><input type="hidden" name="accept1" value="{{ values.lower_limit }}">{{ values.lower_limit }}</td>
+                            <td><input type="hidden" name="accept2" value="{{ values.upper_limit }}">{{ values.upper_limit }}</td>
+                            <td>
+                                <select name="PT_pass" class="form-control" onchange="updateCDC(this)">
+                                    <option value="通过">通过</option>
+                                    <option value="不通过">不通过</option>
+                                    <option value="不验证">不验证</option>
+                                </select>
+                            </td>
+                            <td class="cdc-result">通过</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+                <br>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">保存</button>
+        </form>
+
+    </div>
+</body>
+
+<script>
+    function updateCDC(selectElement) {
+        var selectedValue = selectElement.value;
+        var row = selectElement.parentElement.parentElement;
+        var cdcCell = row.querySelector('.cdc-result');
+        cdcCell.innerHTML = selectedValue;
+    }
+</script>
+
+{% endblock %}

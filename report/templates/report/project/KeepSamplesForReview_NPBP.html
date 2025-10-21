@@ -1,0 +1,261 @@
+{% extends "report/layout.html" %} 
+{% block content %} 
+
+    <style>
+    /*table表格宽度固定，同时td内容过长也不会被撑开*/
+    table{
+        width: 800px;
+        table-layout:fixed;
+        word-break:break-all;
+        margin: 0 auto;
+    } 
+    th{
+        text-align: center;
+    }
+    td{
+        text-align: center;
+    }
+    p{
+        text-align: center;
+    }
+    .diagnosis{
+        margin-top: 20px;
+        font-size: 18px;
+        font-family: Times New Roman, 宋体;
+        text-align: center;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        border: 1px solid black;
+        padding: 8px;
+        text-align: center;
+    }
+    th {
+        background-color: #f2f2f2;
+    }
+    .fixed-col {
+        position: sticky;
+        left: 0;
+        background-color: #fff;
+        z-index: 2;
+    }
+    </style>
+
+    <!-- 添加自定义模板过滤器标签 -->
+    {% load myfilter %}
+
+    <body>
+        <div class="container">
+            <!-- 1 验证基本信息展示 -->
+            <div class="basicinfo">
+                <!-- 标题 -->
+                <h2>验证基本信息</h2>
+                <br>
+
+                <!-- 仪器型号 -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="exampleInputEmail1">仪器型号</label>
+                            <input type="email" class="form-control" value="{{InstrumentNum}}" name="InstrumentNum" readonly>
+                        </div> 
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="exampleInputEmail1">验证时机</label>
+                            <input type="email" class="form-control" value="{{verifyoccasion}}" name="verifyoccasion" readonly>
+                        </div> 
+                    </div>
+                </div>
+
+                <!-- 检测平台及检测项目 -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="exampleInputEmail1">检测平台</label>
+                            <input type="email" class="form-control" value="{{DetectionPlatform}}" name="DetectionPlatform" readonly>
+                        </div> 
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="exampleInputEmail1">检测项目</label>
+                            <input type="email" class="form-control" value="{{Project}}" name="Project" readonly>
+                        </div> 
+                    </div>
+                </div>
+                
+                <!-- 仪器平台及仪器厂家 -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="exampleInputEmail1">仪器平台</label>
+                            <input type="email" class="form-control" value="{{InstrumentPlatform}}" name="InstrumentPlatform" readonly>
+                        </div> 
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="exampleInputEmail1">仪器厂家</label>
+                            <input type="email" class="form-control" value="{{InstrumentFactory}}" name="InstrumentFactory" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 报告编号  -->
+            <input hidden = "hidden" value="{{Lid}}" name="Lid" id="Lid">
+            
+            <!-- 2 分界线 -->
+            <h1 class="page-header"></h1>
+
+            <!-- 3 验证结果展示 -->
+            <h2>验证指标：留样复查</h2>
+           
+        </div>
+
+        <table id="dynamicTable" class="table table-bordered">
+            <thead>
+                <tr>
+                    <th><button class="btn btn-primary" onclick="addColumn()">添加列</button></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="fixed-col">阴阳性</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">原标本检测日期</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">原实验号</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">Phe (μmol/L)</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">肌酐 (μmol/L)</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">NP (μmol/L)</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">BP (μmol/L)</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">NP (mmol/molGr)</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">BP (mmol/molGr)</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">生物蝶呤百分率（B%）</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">临床判读</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">替代PT</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">NP（μmol/L）</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">BP（μmol/L）)</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">NP（mmol/molGr）</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">BP（mmol/molGr）</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">生物蝶呤百分率（B%）</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">Bias（NP）</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">Bias（BP）</td>
+                </tr>
+                <tr>
+                    <td class="fixed-col">临床判读</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 添加保存按钮 -->
+        <div class="text-center">
+            <button class="btn btn-success" onclick="saveTableData()">保存</button>
+        </div>
+    </body>
+    
+    <script>
+        function addColumn() {
+            let table = document.getElementById("dynamicTable");
+            let colIndex = table.rows[0].cells.length;
+            
+            // 在表头添加“Remove Column”按钮
+            let headerRow = table.rows[0];
+            let newHeaderCell = headerRow.insertCell(colIndex);
+            newHeaderCell.innerHTML = '<button class="btn btn-danger" onclick="removeColumn(this)">删除列</button>';
+            
+            // 在表头的日期行添加一个新日期的输入框
+            let dateRow = table.rows[1];
+            let newDateCell = dateRow.insertCell(colIndex);
+            newDateCell.innerHTML = '<input type="text" class="form-control">';
+            
+            // 为其他行添加输入框
+            for (let i = 2; i < table.rows.length; i++) {
+                let newRowCell = table.rows[i].insertCell(colIndex);
+                newRowCell.innerHTML = '<input type="text" class="form-control">';
+            }
+        }
+    
+        function removeColumn(button) {
+            let table = document.getElementById("dynamicTable");
+            let colIndex = button.parentNode.cellIndex;
+            
+            for (let i = 0; i < table.rows.length; i++) {
+                table.rows[i].deleteCell(colIndex);
+            }
+        }
+
+        function saveTableData() {
+            let lid = document.getElementById("Lid").value;
+            let table = document.getElementById("dynamicTable");
+            let data = [];
+
+            for (let i = 1; i < table.rows[0].cells.length; i++) {
+                let rowData = {};
+                for (let j = 0; j < table.rows.length; j++) {
+                    let cell = table.rows[j].cells[i].querySelector('input');
+                    if (cell) {
+                        rowData[`col_${j}`] = cell.value;
+                    }
+                }
+                data.push(rowData);
+            }
+
+            fetch("{% url 'KeepSamplesForReviewDetail_NPBPsave' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+                body: JSON.stringify({data: data, Lid: lid})  // 这里确保 Lid 被包含在请求体中
+            }).then(response => {
+                if (response.ok) {
+                    alert("数据已成功保存！");
+                    window.location.href = "{% url 'generation' %}";  // 手动跳转到指定的 URL
+                } else {
+                    alert("保存数据时出错！");
+                }
+            });
+        }
+    </script>
+{% endblock %}
+
+

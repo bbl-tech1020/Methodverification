@@ -1,0 +1,16 @@
+{% extends "report/ICS/layout.html" %}
+{% block content %}
+
+<style>
+    .manual {
+        width: 1300px;
+        height: 1000px;
+        margin-left: -70px;
+    }
+</style>
+
+{% load static %}
+<iframe class="manual" src="{% static 'report/pdf/manual.pdf' %}" width=900 height=900>
+</iframe>
+
+{% endblock %}

@@ -1,0 +1,113 @@
+
+{% extends "report/layout.html" %} 
+{% block content %} 
+
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+    }
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: center;
+    }
+    th {
+        background-color: #f2f2f2;
+    }
+    .table-title {
+        margin-top: 20px;
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .green {
+        color: green;
+        font-weight: bold;
+    }
+    .red {
+        color: red;
+        font-weight: bold;
+    }
+
+    .table-container{
+        width: 2000px;
+        padding-right: 20px;
+    }
+</style>
+
+<body>
+    <div class="container">
+        <!-- 1 验证基本信息展示 -->
+        <div class="basicinfo">
+            <!-- 标题 -->
+            <h2>验证基本信息</h2>
+            <br>
+
+            <!-- 仪器型号 -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">仪器型号</label>
+                        <input type="email" class="form-control" value="{{InstrumentNum}}" name="InstrumentNum" readonly>
+                    </div> 
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">验证时机</label>
+                        <input type="email" class="form-control" value="{{verifyoccasion}}" name="verifyoccasion" readonly>
+                    </div> 
+                </div>
+            </div>
+
+            <!-- 检测平台及检测项目 -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">检测平台</label>
+                        <input type="email" class="form-control" value="{{DetectionPlatform}}" name="DetectionPlatform" readonly>
+                    </div> 
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">检测项目</label>
+                        <input type="email" class="form-control" value="{{Project}}" name="Project" readonly>
+                    </div> 
+                </div>
+            </div>
+            
+            <!-- 仪器平台及仪器厂家 -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">仪器平台</label>
+                        <input type="email" class="form-control" value="{{InstrumentPlatform}}" name="InstrumentPlatform" readonly>
+                    </div> 
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">仪器厂家</label>
+                        <input type="email" class="form-control" value="{{InstrumentFactory}}" name="InstrumentFactory" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>  
+
+        <!-- 2 分界线 -->
+        <h1 class="page-header"></h1>
+
+        <!-- 3 验证结果展示 -->
+        <h2>验证指标：{{namejmd}}</h2>
+        <h2>验证结果：<span id="verifyresult" class="{{ Result.verify_color }}">{{ Result.verify_result }}</span></h2>
+        <br>
+
+        <h1 class="table-title">{{ Result.df_L_title }}</h1>
+        <div class="table-container">{{ Result.df_L_html|safe }}</div>
+        
+        <h1 class="table-title">{{ Result.df_H_title }}</h1>
+        <div class="table-container">{{ Result.df_H_html|safe }}</div>
+    </div>
+</body>
+
+{% endblock %}

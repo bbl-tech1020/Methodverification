@@ -1,0 +1,335 @@
+{% extends "report/layout.html" %} 
+{% block content %} 
+
+<style>
+    /*table表格宽度固定，同时td内容过长也不会被撑开*/
+    table{
+        table-layout:fixed;
+        word-break:break-all;
+        width: 1300px;
+    } 
+
+    th{
+        text-align: center;
+        /* width: 16.67%; */
+    }
+
+    td{
+        text-align: center;
+    }
+
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+
+    .nav-tabs {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        border-bottom: 2px solid #ddd;
+    }
+
+    .nav-tabs li {
+        display: inline-block;
+        margin-right: 5px;
+        padding: 10px 20px;
+        cursor: pointer;
+        background-color: #f7f7f7;
+        border: 1px solid #ddd;
+        border-bottom: none;
+        border-radius: 5px 5px 0 0;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .nav-tabs li.active {
+        background-color: #fff;
+        color: #333;
+        font-weight: bold;
+        border-color: #ddd;
+        border-bottom: 2px solid #fff;
+    }
+
+    .nav-tabs li:hover {
+        background-color: #e7e7e7;
+    }
+
+    input{
+        outline-style: none ;
+        border: 1.5px solid #ccc; 
+        border-radius: 3px;
+    }
+
+    input:focus{
+        border-color: #66afe9;
+        outline: 0;
+        -webkit-box-shadow: inset 0 1px 1px rgba(0,0,0,.075),0 0 8px rgba(102,175,233,.6);
+        box-shadow: inset 0 1px 1px rgba(0,0,0,.075),0 0 8px rgba(102,175,233,.6)
+    }
+
+    /* input框设置为number类型时,去除右侧的箭头 */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+    }
+
+</style>
+
+
+<body>
+    <div class="container">
+        <!-- 1 验证基本信息展示 -->
+        <div class="basicinfo">
+            <!-- 标题 -->
+            <h2>验证基本信息</h2>
+            <br>
+
+            <!-- 仪器型号 -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">仪器型号</label>
+                        <input type="email" class="form-control" value="{{InstrumentNum}}" name="InstrumentNum" readonly>
+                    </div> 
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">验证时机</label>
+                        <input type="email" class="form-control" value="{{verifyoccasion}}" name="verifyoccasion" readonly>
+                    </div> 
+                </div>
+            </div>
+
+            <!-- 检测平台及检测项目 -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">检测平台</label>
+                        <input type="email" class="form-control" value="{{DetectionPlatform}}" name="DetectionPlatform" readonly>
+                    </div> 
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">检测项目</label>
+                        <input type="email" class="form-control" value="{{Project}}" name="Project" readonly>
+                    </div> 
+                </div>
+            </div>
+            
+            <!-- 仪器平台及仪器厂家 -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">仪器平台</label>
+                        <input type="email" class="form-control" value="{{InstrumentPlatform}}" name="InstrumentPlatform" readonly>
+                    </div> 
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">仪器厂家</label>
+                        <input type="email" class="form-control" value="{{InstrumentFactory}}" name="InstrumentFactory" readonly>
+                    </div>
+                </div>
+            </div>
+        </div> 
+
+        <!-- 报告编号  -->
+        
+
+        <!-- 2 分界线 -->
+        <h1 class="page-header"></h1>
+
+        <!-- 3 验证结果展示 -->
+        <h2>验证指标：PT</h2>
+        <br>
+
+        <!-- 标签切换栏 -->
+        <ul class="nav-tabs">
+            <li class="active" data-target="CDC">美国CDC</li>
+            <li data-target="WSB">卫生部</li>
+        </ul>
+        
+        <div id="CDC" class="tab-content active">
+            <form method="post" action="{% url 'PT_AACCsave' %}">
+                {% csrf_token %}
+                <input hidden = "hidden" value="{{Lid}}" name="Lid" id="Lid">
+                <input hidden = "hidden" value="{{Result.PT_num}}" name="PT_num" id="PT_num">
+                {% for compound, values in Result.data.items %}
+                    <h2><input type="hidden" name="norm" value="{{ compound }}">{{ compound }}</h2>
+                    <table border="1" cellpadding="8">
+                        <tr>
+                            <th>样本编号</th>
+                            <th>结果 (ng/mL)</th>
+                            <!-- <th>下限 (ng/mL)</th> -->
+                            <th>切值 (ng/mL)</th>
+                            <th>判读</th>
+                            <th>CDC判读</th>
+                        </tr>
+                        {% for sample in values.samples.itertuples %}
+                            <tr>
+                                <td><input type="hidden" name="Experimentnum" value="{{ sample.1 }}">{{ sample.1 }}</td>
+                                <td><input type="hidden" name="value" value="{{ sample.2 }}" class="result">{{ sample.2 }}</td>
+                                <!-- <td><input type="hidden" name="accept1" value="{{ values.lower_limit }}">{{ values.lower_limit }}</td> -->
+                                <td><input type="hidden" name="accept2" value="{{ values.upper_limit }}" class="cutoff">{{ values.upper_limit }}</td>
+                                <td>
+                                    <select name="PT_pass" class="form-control pt-pass" onchange="updateCDC(this)">
+                                        <option value="正常">正常</option>
+                                        <option value="异常">异常</option>
+                                        <option value="不判读">不判读</option>
+                                    </select>
+                                </td>
+                                <td class="cdc-result">正常</td>
+                            </tr>
+                        {% endfor %}
+                    </table>
+                    <br>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+
+        <div id="WSB" class="tab-content">
+            <form method="post" action="{% url 'PTsave' %}">
+                {% csrf_token %}
+                
+                <input hidden = "hidden" value="{{InstrumentNum}}" name="InstrumentNum">
+                <input hidden = "hidden" value="{{DetectionPlatform}}" name="DetectionPlatform">
+                <input hidden = "hidden" value="{{Project}}" name="Project" >
+                <input hidden = "hidden" value="{{InstrumentPlatform}}" name="InstrumentPlatform">
+                <input hidden = "hidden" value="{{InstrumentFactory}}" name="InstrumentFactory">
+                <input hidden = "hidden" value="{{verifyoccasion}}" name="verifyoccasion">
+
+                <input hidden = "hidden" value="{{Lid}}" name="Lid" id="Lid">
+                <input hidden = "hidden" value="{{Result.PT_num}}" name="PT_num" id="PT_num">
+                <input hidden = "hidden" value="{{Result.PT_dict}}" name="PT_dict">
+
+                <input hidden = "hidden" value="1" name="templates">
+
+                {% for compound, values in Result.data.items %}
+                    <h2><input type="hidden" name="norm" value="{{ compound }}">{{ compound }}</h2>
+                    <table border="1" cellpadding="8">
+                        <tr>
+                            <th>样本编号</th>
+                            <th>结果 (ng/mL)</th>
+                            <th>可接受区间下限<br/>(ng/mL)</th>
+                            <th>可接受区间上限<br/>(ng/mL)</th>
+                            <th>是否通过</th>
+                        </tr>
+                        {% for sample in values.samples.itertuples %}
+                            <tr>
+                                <td><input type="hidden" name="Experimentnum" value="{{ sample.1 }}">{{ sample.1 }}</td>
+                                <td><span class="conc">{{ sample.2 }}</span></td>
+                                <td><input class="lowaccept" type="text" style="width:70px;" name="lowaccept{{forloop.counter}}" onkeydown="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" onkeyup="Templates1()"></td>
+                                <td><input class="upaccept" type="text" style="width:70px;" name="upaccept{{forloop.counter}}" onkeydown="value=value.replace(/^\D*(\d*(?:\.\d{0,2})?).*$/g, '$1')" onkeyup="Templates1()"></td>
+                                <td><input class="pass" type="text" style="border-style:none;text-align:center;width:70px;" name="pass{{forloop.counter}}" readonly></td>
+                            </tr>
+                        {% endfor %}
+                    </table>
+                    <br>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+
+    </div>
+</body>
+
+<script>
+    // 获取所有的标签元素
+    const tabs = document.querySelectorAll('.nav-tabs li');
+
+    // 为每个标签元素添加点击事件监听器
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            // 移除所有标签的 active 类
+            tabs.forEach(t => t.classList.remove('active'));
+
+            // 为当前点击的标签添加 active 类
+            tab.classList.add('active');
+
+            // 移除所有内容区域的 active 类
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // 获取目标表格的 id
+            const target = tab.getAttribute('data-target');
+
+            // 显示对应的内容区域
+            document.getElementById(target).classList.add('active');
+        });
+    });
+
+    function updateCDC(selectElement) {
+        var selectedValue = selectElement.value;
+        var row = selectElement.parentElement.parentElement;
+        var cdcCell = row.querySelector('.cdc-result');
+        cdcCell.innerHTML = selectedValue;
+    }
+
+    // Function to initialize the form on load
+    function initializeForm() {
+        const rows = document.querySelectorAll('table tr'); // 只选择表格中的行
+        rows.forEach(row => {
+            const resultElement = row.querySelector('.result');
+            const cutoffElement = row.querySelector('.cutoff');
+            const selectElement = row.querySelector('.pt-pass');
+
+            // 确保只有数据行被处理
+            if (resultElement && cutoffElement && selectElement) {
+                const result = parseFloat(resultElement.value);
+                const cutoff = parseFloat(cutoffElement.value);
+
+                // 检查解析后的值是否为有效数字
+                if (!isNaN(result) && !isNaN(cutoff)) {
+                    if (result > cutoff) {
+                        selectElement.value = '异常';
+                    } else {
+                        selectElement.value = '正常';
+                    }
+
+                    // Set the 'CDC判读' column to match the '判读' value
+                    row.querySelector('.cdc-result').textContent = selectElement.value;
+                }
+            }
+        });
+    }
+
+    function Templates1() {
+
+        conc = document.getElementsByClassName("conc")
+        lowaccept = document.getElementsByClassName("lowaccept")
+        upaccept = document.getElementsByClassName("upaccept")
+        pass = document.getElementsByClassName("pass")
+
+        for(let i=0; i<pass.length; i++)
+        {   
+            
+            if(conc[i].innerHTML){
+                // 大于loq且不为N/A的检测结果才需做判断
+                if(conc[i].innerHTML.indexOf("&lt") == -1 & conc[i].innerHTML.indexOf("N/A") == -1){
+                    if (parseFloat(conc[i].innerHTML)>=lowaccept[i].value & parseFloat(conc[i].innerHTML)<=upaccept[i].value)
+                    {
+                        pass[i].value = "通过"
+                        pass[i].style.color="green"
+                        pass[i].style.fontWeight=700
+                    }
+                    else
+                    {
+                        pass[i].value = "不通过" 
+                        pass[i].style.color="red"
+                        pass[i].style.fontWeight=700     
+                    }
+                }
+            }
+        }                
+    }
+
+    // Initialize the form when the page loads
+    window.onload = initializeForm;
+</script>
+
+{% endblock %}

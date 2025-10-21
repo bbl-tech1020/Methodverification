@@ -1,0 +1,762 @@
+
+{% extends "report/layout.html" %} 
+{% block content %} 
+
+<style>
+
+    /*table表格宽度固定，同时td内容过长也不会被撑开*/
+    table{
+        table-layout:fixed;
+        word-break:break-all;
+    } 
+
+    th{
+        text-align: center;
+    }
+
+    td{
+        text-align: center;
+    }
+
+    input{
+        outline-style: none ;
+        border: 1.5px solid #ccc; 
+        border-radius: 3px;
+    }
+
+    input:focus{
+        border-color: #66afe9;
+        outline: 0;
+        -webkit-box-shadow: inset 0 1px 1px rgba(0,0,0,.075),0 0 8px rgba(102,175,233,.6);
+        box-shadow: inset 0 1px 1px rgba(0,0,0,.075),0 0 8px rgba(102,175,233,.6)
+    }
+
+    h3{
+        display: inline-block;
+        margin-right: 20px;
+    }
+
+
+</style>
+
+<!-- 添加自定义模板过滤器标签 -->
+{% load myfilter %}
+
+    <body>
+        <div class="container">  
+            <!-- 未返回报错信息  -->
+            {% if not Result.error_message %}   
+                <form action="{% url 'RecyclesaveNEW'  %}" method="POST" >  
+                    <!-- 1 验证基本信息展示 -->
+                    <div class="basicinfo">
+                        <!-- 标题 -->
+                        <h2>验证基本信息</h2>
+                        <br>
+
+                        <!-- 仪器型号 -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">仪器型号</label>
+                                    <input type="email" class="form-control" value="{{InstrumentNum}}" name="InstrumentNum" readonly>
+                                </div> 
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">验证时机</label>
+                                    <input type="email" class="form-control" value="{{verifyoccasion}}" name="verifyoccasion" readonly>
+                                </div> 
+                            </div>
+                        </div>
+
+                        <!-- 检测平台及检测项目 -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">检测平台</label>
+                                    <input type="email" class="form-control" value="{{DetectionPlatform}}" name="DetectionPlatform" readonly>
+                                </div> 
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">检测项目</label>
+                                    <input type="email" class="form-control" value="{{Project}}" name="Project" readonly>
+                                </div> 
+                            </div>
+                        </div>
+                        
+                        <!-- 仪器平台及仪器厂家 -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">仪器平台</label>
+                                    <input type="email" class="form-control" value="{{InstrumentPlatform}}" name="InstrumentPlatform" readonly>
+                                </div> 
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">仪器厂家</label>
+                                    <input type="email" class="form-control" value="{{InstrumentFactory}}" name="InstrumentFactory" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2 分界线 -->
+                    <h1 class="page-header"></h1>
+                    
+                    <!-- 数据展示字典 -->
+                    <input hidden = "hidden" value="{{Result.Recycle_enddict_show}}" name="Recycle_enddict_show">
+
+                    <!-- 数据保存字典 -->
+                    <input hidden = "hidden" value="{{Result.Recycle_enddict_savedata}}" name="Recycle_enddict_savedata">
+
+                    <input hidden = "hidden" value="{{Result.lowvalue}}" name="lowvalue">
+                    <input hidden = "hidden" value="{{Result.upvalue}}" name="upvalue">
+
+                    <!-- 报告编号  -->
+                    <input hidden = "hidden" value="{{Lid}}" name="Lid" id="Lid">
+
+                    <!-- 超出限值的回收率的个数 -->
+                    <input hidden = "hidden" value=0 name="falsecounter">
+
+                    <!-- 3 验证结果展示 -->
+                    <h2>验证指标:加标回收率</h2>
+                    <h2>验证结果：<span id="verifyresult"></span></h2>
+                    {%for key,value in Result.Recycle_enddict_show.items %} 
+                        <table border="1" cellpadding="11">
+                            <caption>
+                                <h3>{{key}}验证结果</h3>
+                                <input class="checkedsubmit" type="checkbox" style="border-style:none;text-align:center;" checked>
+                                <input type="hidden" style="border-style:none;text-align:center;" name="show{{forloop.counter}}" value="1">
+                            </caption>
+                            <tr> 
+                                <th colspan="3">本底样品</th>
+                                <th colspan="2">加标标准溶液</th>
+                                <th rowspan="2">混合样品体积<br/>(μL)</th>
+
+                                {% if DiffUnit == 1 %}
+                                    <th rowspan="2">加标理论值<br/>({{Unitlist|get_index:forloop.counter}})</th>
+                                {% else %}
+                                    <th rowspan="2">加标理论值<br/>({{UnitList|get_index:forloop.counter}})</th>
+                                {% endif %} 
+                                <th colspan="2">加标后样品</th>
+                                <th rowspan="2" width="10%">回收率(%)</th>
+                            </tr>
+                            <tr>
+                                <th width="10%">样品编号</th>
+                                {% if DiffUnit == 1 %}
+                                    <th width="10%">平行检测浓度<br/>({{Unitlist|get_index:forloop.counter}})</th>
+                                    <th width="10%">均值<br/>({{Unitlist|get_index:forloop.counter}})</th>
+                                    <th>浓度<br/>({{Unitlist|get_index:forloop.counter}})</th>
+                                    <th>体积<br/>(μL)</th>                           
+                                    <th width="10%">浓度水平</th>
+                                    <th width="10%">平行检测浓度<br/>({{Unitlist|get_index:forloop.counter}})</th>
+                                {% else %}
+                                    <th width="10%">平行检测浓度<br/>({{UnitList|get_index:forloop.counter}})</th>
+                                    <th width="10%">均值<br/>({{UnitList|get_index:forloop.counter}})</th>
+                                    <th>浓度<br/>({{UnitList|get_index:forloop.counter}})</th>
+                                    <th>体积<br/>(μL)</th>                           
+                                    <th width="10%">浓度水平</th>
+                                    <th width="10%">平行检测浓度<br/>({{UnitList|get_index:forloop.counter}})</th>
+                                {% endif %} 
+                            </tr>
+                            {%for r,c in value.items %}
+                                <tr>
+                                    <td rowspan="20">{{r}}</td> 
+                                    <td class="sam_conc1" rowspan="20">{{c.0}}</td>
+                                    <td rowspan="20" class="mean">{{c.0}}</td>
+                                    <td rowspan="5"><input class="standardconc_LL" type="text" style="width:60px;" onkeyup="myFunction()"></td>
+                                    <td rowspan="5"><input class="standardvolume_LL" type="text" style="width:60px;" onkeyup="myFunction()"></td>
+                                    <td rowspan="5"><input class="endvolume_LL" type="text" style="width:60px;" onkeyup="myFunction()"></td>
+                                    <td rowspan="5"><input class="theoryconc_LL" type=text style="width:60px;border-style:none;text-align: center;" name="theoryconc_LL" readonly></td>
+                                    <td rowspan="5">LL</td>
+                                    <td class="endconc1_LL">{{c.1}}</td>
+                                    <td><input class="endrecycle1_LL" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle1_LL" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc2_LL">{{c.2}}</td>
+                                    <td><input class="endrecycle2_LL" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle2_LL" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc3_LL">{{c.3}}</td>
+                                    <td ><input class="endrecycle3_LL" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle3_LL" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc4_LL">{{c.4}}</td>
+                                    <td><input class="endrecycle4_LL" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle4_LL" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc5_LL">{{c.5}}</td>
+                                    <td ><input class="endrecycle5_LL" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle5_LL" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="5"><input class="standardconc_low" type="text" style="width:60px;" onkeyup="myFunction()"></td>
+                                    <td rowspan="5"><input class="standardvolume_low" type="text" style="width:60px;" onkeyup="myFunction()"></td>
+                                    <td rowspan="5"><input class="endvolume_low" type="text" style="width:60px;" onkeyup="myFunction()"></td>
+                                    <td rowspan="5"><input class="theoryconc_low" type=text style="width:60px;border-style:none;text-align: center;" name="theoryconc_low" readonly></td>
+                                    <td rowspan="5">L</td>
+                                    <td class="endconc1_low">{{c.6}}</td>
+                                    <td><input class="endrecycle1_low" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle1_low" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc2_low">{{c.7}}</td>
+                                    <td><input class="endrecycle2_low" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle2_low" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc3_low">{{c.8}}</td>
+                                    <td><input class="endrecycle3_low" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle3_low" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc4_low">{{c.9}}</td>
+                                    <td><input class="endrecycle4_low" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle4_low" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc5_low">{{c.10}}</td>
+                                    <td><input class="endrecycle5_low" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle5_low" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="5"><input class="standardconc_M" type="text" style="width:60px;" onkeyup="myFunction()"></td>
+                                    <td rowspan="5"><input class="standardvolume_M" type="text" style="width:60px;" onkeyup="myFunction()"></td>
+                                    <td rowspan="5"><input class="endvolume_M" type="text" style="width:60px;" onkeyup="myFunction()"></td>
+                                    <td rowspan="5"><input class="theoryconc_M" type=text style="width:60px;border-style:none;text-align: center;" name="theoryconc_M" readonly></td>
+                                    <td rowspan="5">M</td>
+                                    <td class="endconc1_M">{{c.11}}</td>
+                                    <td><input class="endrecycle1_M" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle1_M" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc2_M">{{c.12}}</td>
+                                    <td><input class="endrecycle2_M" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle2_M" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc3_M">{{c.13}}</td>
+                                    <td><input class="endrecycle3_M" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle3_M" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc4_M">{{c.14}}</td>
+                                    <td><input class="endrecycle4_M" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle4_M" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc5_M">{{c.15}}</td>
+                                    <td><input class="endrecycle5_M" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle5_M" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="5"><input class="standardconc_H" type="text" style="width:60px;" onkeyup="myFunction()"></td>
+                                    <td rowspan="5"><input class="standardvolume_H" type="text" style="width:60px;" onkeyup="myFunction()"></td>
+                                    <td rowspan="5"><input class="endvolume_H" type="text" style="width:60px;" onkeyup="myFunction()"></td>
+                                    <td rowspan="5"><input class="theoryconc_H" type=text style="width:60px;border-style:none;text-align: center;" name="theoryconc_H" readonly></td>
+                                    <td rowspan="5">H</td>
+                                    <td class="endconc1_H">{{c.16}}</td>
+                                    <td><input class="endrecycle1_H" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle1_H" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc2_H">{{c.17}}</td>
+                                    <td><input class="endrecycle2_H" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle2_H" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc3_H">{{c.18}}</td>
+                                    <td><input class="endrecycle3_H" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle3_H" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc4_H">{{c.19}}</td>
+                                    <td><input class="endrecycle4_H" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle4_H" readonly></td>
+                                </tr>
+                                <tr>
+                                    <td class="endconc5_H">{{c.20}}</td>
+                                    <td><input class="endrecycle5_H" type=text style="width:120px;border-style:none;text-align: center;" name="endrecycle5_H" readonly></td>
+                                </tr>
+                            {% endfor %}
+                        </table>  
+                    {% endfor %}      
+                    <br>
+                    <div style="color:red;">注:如有不希望在报告中显示的指标，请将该指标后的勾选框设置为未选中状态</div>
+                    <br>
+                    <div><input class="btn btn-primary" id="submit" type="submit" value="保存" hidden /></div>     
+                </form>
+
+            <!-- 返回报错信息  --> 
+            {% else %}
+                <h2 class="alert alert-danger">{{Result.error_message}}</h2>
+                <form action="{% url 'verifyagain' Lid %}" method="POST" > 
+                    <input hidden = "hidden" value="{{InstrumentNum}}" name="InstrumentNum">
+                    <input hidden = "hidden" value="{{DetectionPlatform}}" name="DetectionPlatform">
+                    <input hidden = "hidden" value="{{Project}}" name="Project">
+                    <input hidden = "hidden" value="{{InstrumentPlatform}}" name="InstrumentPlatform">
+                    <input hidden = "hidden" value="{{InstrumentFactory}}" name="InstrumentFactory">
+                    <input hidden = "hidden" value="{{verifyoccasion}}" name="verifyoccasion">
+                    <div><input class="btn btn-primary" id="submit" type="submit" value="继续验证" /></div>
+                </form>
+                <br>
+                <form action="{% url 'returnback' %}" method="POST">
+                    <div><input class="btn btn-danger" id="submit" type="submit" value="返回" /></div>
+                </form> 
+            {% endif %} 
+        </div>
+    </body>
+    {% endblock %}
+
+    {% block scripts %}
+    <script>
+        // 设置checkbox对应的隐藏域选中或不选中
+        $('.checkedsubmit').on('click',function(){
+            if($(this).next().val()==0){
+                $(this).next().attr('value',1); 
+            }else if(($(this).next().val()==1)){
+                $(this).next().attr('value',0); 
+            }
+        })
+
+        // 计算本底的均值
+        // window.onload = function() {
+            
+        //     sam_conc1 = document.getElementsByClassName("sam_conc1");
+        //     sam_conc2 = document.getElementsByClassName("sam_conc2");
+        //     sam_conc3 = document.getElementsByClassName("sam_conc3");
+        //     mean = document.getElementsByClassName("mean");
+   
+        //     for (var i = 0; i<mean.length; i++){
+        //         var sum = 0;
+        //         sum += parseFloat(sam_conc1[i].innerHTML);
+        //         sum += parseFloat(sam_conc2[i].innerHTML);
+        //         sum += parseFloat(sam_conc3[i].innerHTML);
+        //         mean[i].innerHTML = (sum / 3).toFixed(2);
+        //     }
+
+        // }
+
+        //四舍五入保留2位小数（若第二位小数为0，则保留一位小数）
+        function keepTwoDecimal(num) {
+            var result = parseFloat(num);
+            result = Math.round(num * 100) / 100;
+            return result;
+        };
+
+        function myFunction(){
+            // 获取值
+            lowvalue = parseFloat(document.getElementsByName("lowvalue")[0].value);  //后端传递的回收率下限
+            upvalue = parseFloat(document.getElementsByName("upvalue")[0].value);    //后端传递的回收率上限
+            
+            sam_conc1 = document.getElementsByClassName("sam_conc1");
+            // sam_conc2 = document.getElementsByClassName("sam_conc2");
+            // sam_conc3 = document.getElementsByClassName("sam_conc3");
+            mean = document.getElementsByClassName("mean");
+
+            standardconc_LL = document.getElementsByClassName("standardconc_LL");
+            standardconc_low = document.getElementsByClassName("standardconc_low");
+            standardconc_M = document.getElementsByClassName("standardconc_M");
+            standardconc_H = document.getElementsByClassName("standardconc_H");
+
+            standardvolume_LL = document.getElementsByClassName("standardvolume_LL");
+            standardvolume_low = document.getElementsByClassName("standardvolume_low");
+            standardvolume_M = document.getElementsByClassName("standardvolume_M");
+            standardvolume_H = document.getElementsByClassName("standardvolume_H");
+
+            endvolume_LL = document.getElementsByClassName("endvolume_LL");
+            endvolume_low = document.getElementsByClassName("endvolume_low");
+            endvolume_M = document.getElementsByClassName("endvolume_M");
+            endvolume_H = document.getElementsByClassName("endvolume_H");
+            
+            theoryconc_LL = document.getElementsByClassName("theoryconc_LL");
+            theoryconc_low = document.getElementsByClassName("theoryconc_low");
+            theoryconc_M = document.getElementsByClassName("theoryconc_M");
+            theoryconc_H = document.getElementsByClassName("theoryconc_H");
+
+            endconc1_LL = document.getElementsByClassName("endconc1_LL");
+            endconc2_LL = document.getElementsByClassName("endconc2_LL");
+            endconc3_LL = document.getElementsByClassName("endconc3_LL");
+            endconc4_LL = document.getElementsByClassName("endconc4_LL");
+            endconc5_LL = document.getElementsByClassName("endconc5_LL");
+
+            endconc1_low = document.getElementsByClassName("endconc1_low");
+            endconc2_low = document.getElementsByClassName("endconc2_low");
+            endconc3_low = document.getElementsByClassName("endconc3_low");
+            endconc4_low = document.getElementsByClassName("endconc4_low");
+            endconc5_low = document.getElementsByClassName("endconc5_low");
+
+            endconc1_M = document.getElementsByClassName("endconc1_M");
+            endconc2_M = document.getElementsByClassName("endconc2_M");
+            endconc3_M = document.getElementsByClassName("endconc3_M");
+            endconc4_M = document.getElementsByClassName("endconc4_M");
+            endconc5_M = document.getElementsByClassName("endconc5_M");
+
+            endconc1_H = document.getElementsByClassName("endconc1_H");
+            endconc2_H = document.getElementsByClassName("endconc2_H");
+            endconc3_H = document.getElementsByClassName("endconc3_H");
+            endconc4_H = document.getElementsByClassName("endconc4_H");
+            endconc5_H = document.getElementsByClassName("endconc5_H");
+
+            endrecycle1_LL = document.getElementsByClassName("endrecycle1_LL");
+            endrecycle2_LL = document.getElementsByClassName("endrecycle2_LL");
+            endrecycle3_LL = document.getElementsByClassName("endrecycle3_LL");
+            endrecycle4_LL = document.getElementsByClassName("endrecycle4_LL");
+            endrecycle5_LL = document.getElementsByClassName("endrecycle5_LL");
+
+            endrecycle1_low = document.getElementsByClassName("endrecycle1_low");
+            endrecycle2_low = document.getElementsByClassName("endrecycle2_low");
+            endrecycle3_low = document.getElementsByClassName("endrecycle3_low");
+            endrecycle4_low = document.getElementsByClassName("endrecycle4_low");
+            endrecycle5_low = document.getElementsByClassName("endrecycle5_low");
+
+            endrecycle1_M = document.getElementsByClassName("endrecycle1_M");
+            endrecycle2_M = document.getElementsByClassName("endrecycle2_M");
+            endrecycle3_M = document.getElementsByClassName("endrecycle3_M");
+            endrecycle4_M = document.getElementsByClassName("endrecycle4_M");
+            endrecycle5_M = document.getElementsByClassName("endrecycle5_M");
+
+            endrecycle1_H = document.getElementsByClassName("endrecycle1_H");
+            endrecycle2_H = document.getElementsByClassName("endrecycle2_H");
+            endrecycle3_H = document.getElementsByClassName("endrecycle3_H");
+            endrecycle4_H = document.getElementsByClassName("endrecycle4_H");
+            endrecycle5_H = document.getElementsByClassName("endrecycle5_H");
+
+            // 验证结果
+            var verifyresult = document.getElementById("verifyresult")
+
+            // 验证结果判断计数器
+            var falsecountervalue = document.getElementsByName("falsecounter")[0]
+
+            var falsecounter = 0
+   
+            for (var i = 0; i<mean.length; i++){
+                theoryconc_LL[i].value = (standardconc_LL[i].value*standardvolume_LL[i].value/endvolume_LL[i].value).toFixed(2);
+                theoryconc_low[i].value = (standardconc_low[i].value*standardvolume_low[i].value/endvolume_low[i].value).toFixed(2);
+                theoryconc_M[i].value = (standardconc_M[i].value*standardvolume_M[i].value/endvolume_M[i].value).toFixed(2);
+                theoryconc_H[i].value = (standardconc_H[i].value*standardvolume_H[i].value/endvolume_H[i].value).toFixed(2);
+                
+                // LL浓度 回收率1    
+                LL1_1 = parseFloat(endconc1_LL[i].innerHTML)*parseFloat(endvolume_LL[i].value)  
+                LL1_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_LL[i].value-standardvolume_LL[i].value)
+                LL1_3 = parseFloat(standardconc_LL[i].value)*parseFloat(standardvolume_LL[i].value)
+                endrecycle1_LL[i].value = String(((LL1_1-LL1_2)/LL1_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle1_LL[i].value)<lowvalue || parseFloat(endrecycle1_LL[i].value)>upvalue){
+                    endrecycle1_LL[i].style.color="red"
+                    endrecycle1_LL[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle1_LL[i].style.color="black"
+                    endrecycle1_LL[i].style.fontWeight=400
+                }
+
+                // LL浓度 回收率2    
+                LL2_1 = parseFloat(endconc2_LL[i].innerHTML)*parseFloat(endvolume_LL[i].value)  
+                LL2_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_LL[i].value-standardvolume_LL[i].value)
+                LL2_3 = parseFloat(standardconc_LL[i].value)*parseFloat(standardvolume_LL[i].value)
+                endrecycle2_LL[i].value = String(((LL2_1-LL2_2)/LL2_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle2_LL[i].value)<lowvalue || parseFloat(endrecycle2_LL[i].value)>upvalue){
+                    endrecycle2_LL[i].style.color="red"
+                    endrecycle2_LL[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle2_LL[i].style.color="black"
+                    endrecycle2_LL[i].style.fontWeight=400    
+                }
+
+                // LL浓度 回收率3    
+                LL3_1 = parseFloat(endconc3_LL[i].innerHTML)*parseFloat(endvolume_LL[i].value)  
+                LL3_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_LL[i].value-standardvolume_LL[i].value)
+                LL3_3 = parseFloat(standardconc_LL[i].value)*parseFloat(standardvolume_LL[i].value)
+                endrecycle3_LL[i].value = String(((LL3_1-LL3_2)/LL3_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle3_LL[i].value)<lowvalue || parseFloat(endrecycle3_LL[i].value)>upvalue){
+                    endrecycle3_LL[i].style.color="red"
+                    endrecycle3_LL[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle3_LL[i].style.color="black"
+                    endrecycle3_LL[i].style.fontWeight=400
+                }
+
+                // LL浓度 回收率4    
+                LL4_1 = parseFloat(endconc4_LL[i].innerHTML)*parseFloat(endvolume_LL[i].value)  
+                LL4_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_LL[i].value-standardvolume_LL[i].value)
+                LL4_3 = parseFloat(standardconc_LL[i].value)*parseFloat(standardvolume_LL[i].value)
+                endrecycle4_LL[i].value = String(((LL4_1-LL4_2)/LL4_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle4_LL[i].value)<lowvalue || parseFloat(endrecycle4_LL[i].value)>upvalue){
+                    endrecycle4_LL[i].style.color="red"
+                    endrecycle4_LL[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle4_LL[i].style.color="black"
+                    endrecycle4_LL[i].style.fontWeight=400
+                }
+
+                // LL浓度 回收率5    
+                LL5_1 = parseFloat(endconc5_LL[i].innerHTML)*parseFloat(endvolume_LL[i].value)  
+                LL5_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_LL[i].value-standardvolume_LL[i].value)
+                LL5_3 = parseFloat(standardconc_LL[i].value)*parseFloat(standardvolume_LL[i].value)
+                endrecycle5_LL[i].value = String(((LL5_1-LL5_2)/LL5_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle5_LL[i].value)<lowvalue || parseFloat(endrecycle5_LL[i].value)>upvalue){
+                    endrecycle5_LL[i].style.color="red"
+                    endrecycle5_LL[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle5_LL[i].style.color="black"
+                    endrecycle5_LL[i].style.fontWeight=400
+                }
+
+                // 低浓度 回收率1      
+                LOW1_1 = parseFloat(endconc1_low[i].innerHTML)*parseFloat(endvolume_low[i].value)  
+                LOW1_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_low[i].value-standardvolume_low[i].value)
+                LOW1_3 = parseFloat(standardconc_low[i].value)*parseFloat(standardvolume_low[i].value)
+                endrecycle1_low[i].value = String(((LOW1_1-LOW1_2)/LOW1_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle1_low[i].value)<lowvalue || parseFloat(endrecycle1_low[i].value)>upvalue){
+                    endrecycle1_low[i].style.color="red"
+                    endrecycle1_low[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle1_low[i].style.color="black"
+                    endrecycle1_low[i].style.fontWeight=400
+                }
+
+                // 低浓度 回收率2    
+                LOW2_1 = parseFloat(endconc2_low[i].innerHTML)*parseFloat(endvolume_low[i].value)  
+                LOW2_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_low[i].value-standardvolume_low[i].value)
+                LOW2_3 = parseFloat(standardconc_low[i].value)*parseFloat(standardvolume_low[i].value)
+                endrecycle2_low[i].value = String(((LOW2_1-LOW2_2)/LOW2_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle2_low[i].value)<lowvalue || parseFloat(endrecycle2_low[i].value)>upvalue){
+                    endrecycle2_low[i].style.color="red"
+                    endrecycle2_low[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle2_low[i].style.color="black"
+                    endrecycle2_low[i].style.fontWeight=400    
+                }
+
+                // 低浓度 回收率3    
+                LOW3_1 = parseFloat(endconc3_low[i].innerHTML)*parseFloat(endvolume_low[i].value)  
+                LOW3_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_low[i].value-standardvolume_low[i].value)
+                LOW3_3 = parseFloat(standardconc_low[i].value)*parseFloat(standardvolume_low[i].value)
+                endrecycle3_low[i].value = String(((LOW3_1-LOW3_2)/LOW3_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle3_low[i].value)<lowvalue || parseFloat(endrecycle3_low[i].value)>upvalue){
+                    endrecycle3_low[i].style.color="red"
+                    endrecycle3_low[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle3_low[i].style.color="black"
+                    endrecycle3_low[i].style.fontWeight=400
+                }
+
+                // 低浓度 回收率4    
+                LOW4_1 = parseFloat(endconc4_low[i].innerHTML)*parseFloat(endvolume_low[i].value)  
+                LOW4_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_low[i].value-standardvolume_low[i].value)
+                LOW4_3 = parseFloat(standardconc_low[i].value)*parseFloat(standardvolume_low[i].value)
+                endrecycle4_low[i].value = String(((LOW4_1-LOW4_2)/LOW4_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle4_low[i].value)<lowvalue || parseFloat(endrecycle4_low[i].value)>upvalue){
+                    endrecycle4_low[i].style.color="red"
+                    endrecycle4_low[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle4_low[i].style.color="black"
+                    endrecycle4_low[i].style.fontWeight=400
+                }
+
+                // 低浓度 回收率5    
+                LOW5_1 = parseFloat(endconc5_low[i].innerHTML)*parseFloat(endvolume_low[i].value)  
+                LOW5_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_low[i].value-standardvolume_low[i].value)
+                LOW5_3 = parseFloat(standardconc_low[i].value)*parseFloat(standardvolume_low[i].value)
+                endrecycle5_low[i].value = String(((LOW5_1-LOW5_2)/LOW5_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle5_low[i].value)<lowvalue || parseFloat(endrecycle5_low[i].value)>upvalue){
+                    endrecycle5_low[i].style.color="red"
+                    endrecycle5_low[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle5_low[i].style.color="black"
+                    endrecycle5_low[i].style.fontWeight=400
+                }
+
+                // 中浓度 回收率1   
+                M1_1 = parseFloat(endconc1_M[i].innerHTML)*parseFloat(endvolume_M[i].value)  
+                M1_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_M[i].value-standardvolume_M[i].value)
+                M1_3 = parseFloat(standardconc_M[i].value)*parseFloat(standardvolume_M[i].value)
+                endrecycle1_M[i].value = String(((M1_1-M1_2)/M1_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle1_M[i].value)<lowvalue || parseFloat(endrecycle1_M[i].value)>upvalue){
+                    endrecycle1_M[i].style.color="red"
+                    endrecycle1_M[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle1_M[i].style.color="black"
+                    endrecycle1_M[i].style.fontWeight=400
+                }
+
+                // 中浓度 回收率2    
+                M2_1 = parseFloat(endconc2_M[i].innerHTML)*parseFloat(endvolume_M[i].value)  
+                M2_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_M[i].value-standardvolume_M[i].value)
+                M2_3 = parseFloat(standardconc_M[i].value)*parseFloat(standardvolume_M[i].value)
+                endrecycle2_M[i].value = String(((M2_1-M2_2)/M2_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle2_M[i].value)<lowvalue || parseFloat(endrecycle2_M[i].value)>upvalue){
+                    endrecycle2_M[i].style.color="red"
+                    endrecycle2_M[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle2_M[i].style.color="black"
+                    endrecycle2_M[i].style.fontWeight=400    
+                }
+
+                // 中浓度 回收率3    
+                M3_1 = parseFloat(endconc3_M[i].innerHTML)*parseFloat(endvolume_M[i].value)  
+                M3_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_M[i].value-standardvolume_M[i].value)
+                M3_3 = parseFloat(standardconc_M[i].value)*parseFloat(standardvolume_M[i].value)
+                endrecycle3_M[i].value = String(((M3_1-M3_2)/M3_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle3_M[i].value)<lowvalue || parseFloat(endrecycle3_M[i].value)>upvalue){
+                    endrecycle3_M[i].style.color="red"
+                    endrecycle3_M[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle3_M[i].style.color="black"
+                    endrecycle3_M[i].style.fontWeight=400
+                }
+
+                // 中浓度 回收率4    
+                M4_1 = parseFloat(endconc3_M[i].innerHTML)*parseFloat(endvolume_M[i].value)  
+                M4_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_M[i].value-standardvolume_M[i].value)
+                M4_3 = parseFloat(standardconc_M[i].value)*parseFloat(standardvolume_M[i].value)
+                endrecycle4_M[i].value = String(((M4_1-M4_2)/M4_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle4_M[i].value)<lowvalue || parseFloat(endrecycle4_M[i].value)>upvalue){
+                    endrecycle4_M[i].style.color="red"
+                    endrecycle4_M[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle4_M[i].style.color="black"
+                    endrecycle4_M[i].style.fontWeight=400
+                }
+
+                // 中浓度 回收率5    
+                M5_1 = parseFloat(endconc3_M[i].innerHTML)*parseFloat(endvolume_M[i].value)  
+                M5_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_M[i].value-standardvolume_M[i].value)
+                M5_3 = parseFloat(standardconc_M[i].value)*parseFloat(standardvolume_M[i].value)
+                endrecycle5_M[i].value = String(((M5_1-M5_2)/M5_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle5_M[i].value)<lowvalue || parseFloat(endrecycle5_M[i].value)>upvalue){
+                    endrecycle5_M[i].style.color="red"
+                    endrecycle5_M[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle5_M[i].style.color="black"
+                    endrecycle5_M[i].style.fontWeight=400
+                }
+
+                // 高浓度 回收率1   
+                H1_1 = parseFloat(endconc1_H[i].innerHTML)*parseFloat(endvolume_H[i].value)  
+                H1_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_H[i].value-standardvolume_H[i].value)
+                H1_3 = parseFloat(standardconc_H[i].value)*parseFloat(standardvolume_H[i].value)
+                endrecycle1_H[i].value = String(((H1_1-H1_2)/H1_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle1_H[i].value)<lowvalue || parseFloat(endrecycle1_H[i].value)>upvalue){
+                    endrecycle1_H[i].style.color="red"
+                    endrecycle1_H[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle1_H[i].style.color="black"
+                    endrecycle1_H[i].style.fontWeight=400
+                }
+
+                // 高浓度 回收率2    
+                H2_1 = parseFloat(endconc2_H[i].innerHTML)*parseFloat(endvolume_H[i].value)  
+                H2_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_H[i].value-standardvolume_H[i].value)
+                H2_3 = parseFloat(standardconc_H[i].value)*parseFloat(standardvolume_H[i].value)
+                endrecycle2_H[i].value = String(((H2_1-H2_2)/H2_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle2_H[i].value)<lowvalue || parseFloat(endrecycle2_H[i].value)>upvalue){
+                    endrecycle2_H[i].style.color="red"
+                    endrecycle2_H[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle2_H[i].style.color="black"
+                    endrecycle2_H[i].style.fontWeight=400    
+                }
+
+                // 高浓度 回收率3    
+                H3_1 = parseFloat(endconc3_H[i].innerHTML)*parseFloat(endvolume_H[i].value)  
+                H3_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_H[i].value-standardvolume_H[i].value)
+                H3_3 = parseFloat(standardconc_H[i].value)*parseFloat(standardvolume_H[i].value)
+                endrecycle3_H[i].value = String(((H3_1-H3_2)/H3_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle3_H[i].value)<lowvalue || parseFloat(endrecycle3_H[i].value)>upvalue){
+                    endrecycle3_H[i].style.color="red"
+                    endrecycle3_H[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle3_H[i].style.color="black"
+                    endrecycle3_H[i].style.fontWeight=400
+                }
+
+                // 高浓度 回收率4    
+                H4_1 = parseFloat(endconc3_H[i].innerHTML)*parseFloat(endvolume_H[i].value)  
+                H4_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_H[i].value-standardvolume_H[i].value)
+                H4_3 = parseFloat(standardconc_H[i].value)*parseFloat(standardvolume_H[i].value)
+                endrecycle4_H[i].value = String(((H4_1-H4_2)/H4_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle4_H[i].value)<lowvalue || parseFloat(endrecycle4_H[i].value)>upvalue){
+                    endrecycle4_H[i].style.color="red"
+                    endrecycle4_H[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle4_H[i].style.color="black"
+                    endrecycle4_H[i].style.fontWeight=400
+                }
+
+                // 高浓度 回收率5    
+                H5_1 = parseFloat(endconc3_H[i].innerHTML)*parseFloat(endvolume_H[i].value)  
+                H5_2 = parseFloat(mean[i].innerHTML)*parseFloat(endvolume_H[i].value-standardvolume_H[i].value)
+                H5_3 = parseFloat(standardconc_H[i].value)*parseFloat(standardvolume_H[i].value)
+                endrecycle5_H[i].value = String(((H5_1-H5_2)/H5_3*100).toFixed(2))
+
+                // 超过回收率上下限的值设置为粗体红色
+                if(parseFloat(endrecycle5_H[i].value)<lowvalue || parseFloat(endrecycle5_H[i].value)>upvalue){
+                    endrecycle5_H[i].style.color="red"
+                    endrecycle5_H[i].style.fontWeight=700
+                    falsecounter+=1
+                } else {
+                    endrecycle5_H[i].style.color="black"
+                    endrecycle5_H[i].style.fontWeight=400
+                }
+
+
+
+            }
+            
+            // 不通过时显示红色的“不通过!”,通过时显示绿色的“通过!”
+            if(falsecounter>0){
+                verifyresult.innerHTML="不通过!";
+                verifyresult.style.color= "red";
+            }else{
+                verifyresult.innerHTML="通过!";
+                verifyresult.style.color= "green";
+            }
+
+            falsecountervalue.value = falsecounter
+        }
+    </script>
+    {% endblock %}

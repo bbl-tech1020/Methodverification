@@ -1,0 +1,30 @@
+# Python 编译文件
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Django 本地数据库
+db.sqlite3
+
+# 虚拟环境
+env/
+venv/
+.venv/
+Methodverify_virtualenv/
+
+# 媒体与导出文件
+media/
+
+# 静态文件生成缓存
+staticfiles/
+
+# VS Code 配置
+.vscode/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# Windows IIS / Azure 部署文件
+web.config
+wfastcgi.py
