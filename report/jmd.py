@@ -279,7 +279,7 @@ def IntraP_fileread(files,reportinfo,namejmd,DetectionPlatform,InstrumentPlatfor
                 norm = []  # Thermo的原始数据格式为一个化合物一个sheet,获取每个sheet的名字,即为化合物名称
                 sheetindex = []  # 需要的化合物所在sheet索引列表
 
-                if Project=='血清IGF-1':
+                if Project=='血清IGF-1' or Project=='末梢血IGF-1':
                     for index in range(len(data.sheet_names())):
                         if data.sheet_names()[index] == 'IGF-1':
                             norm.append(data.sheet_names()[index])
@@ -298,7 +298,7 @@ def IntraP_fileread(files,reportinfo,namejmd,DetectionPlatform,InstrumentPlatfor
                     # 第一行确定samplename和浓度所在列
                     nameindex = 0
                     concindex = 0
-                    if Project=='血清IGF-1':
+                    if Project=='血清IGF-1' or Project=='末梢血IGF-1':
                         for i in range(len(file_data.row_values(0))):
                             if file_data.row_values(0)[i] == "Filename":
                                 nameindex = i
@@ -1536,7 +1536,7 @@ def InterP_fileread(files,reportinfo,namejmd,DetectionPlatform,InstrumentPlatfor
                     if k < 1 and index < 1:   # 第一个循环即可确定，无需重复循环占用内存空间
                         norm = []  # Thermo的原始数据格式为一个化合物一个sheet,获取每个sheet的名字即为norm
                         sheetindex = 0  # 需要的化合物所在sheet索引列表
-                        if Project=='血清IGF-1':
+                        if Project=='血清IGF-1' or Project=='末梢血IGF-1':
                             for index2 in range(len(data.sheet_names())):
                                 if data.sheet_names()[index2] == 'IGF-1':
                                     norm.append(data.sheet_names()[index2])
@@ -1545,7 +1545,7 @@ def InterP_fileread(files,reportinfo,namejmd,DetectionPlatform,InstrumentPlatfor
                             for i in range(len(data.sheet_names())):
                                 norm.append(data.sheet_names()[i].split("Sheet1")[1])
 
-                    if Project=='血清IGF-1':
+                    if Project=='血清IGF-1' or Project=='末梢血IGF-1':
                         file_data = data.sheets()[sheetindex]
                     else:
                         file_data = data.sheets()[k]
@@ -1555,7 +1555,7 @@ def InterP_fileread(files,reportinfo,namejmd,DetectionPlatform,InstrumentPlatfor
                     # 第九行确定samplename和浓度所在列（Thermo的文件格式固定为第九行为字段列名）
                     nameindex = 0
                     concindex = 0
-                    if Project=='血清IGF-1':
+                    if Project=='血清IGF-1' or Project=='末梢血IGF-1':
                         for i in range(len(file_data.row_values(0))):
                             if file_data.row_values(0)[i] == "Filename":
                                 nameindex = i
@@ -1574,6 +1574,8 @@ def InterP_fileread(files,reportinfo,namejmd,DetectionPlatform,InstrumentPlatfor
                         return {"error_message": error_message}
 
                     for i in range(nrows):
+                        ic(file_data.row_values(i)[concindex])
+
                         if "InterP-L" in file_data.row_values(i)[nameindex]:
                             if index < 1:  # 如有多个化合物，只循环添加第一个化合物的样本量，否则样本量数目会重复添加
                                 jmdnum += 1  # 样本量加1

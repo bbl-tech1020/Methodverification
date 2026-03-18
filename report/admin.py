@@ -32,7 +32,7 @@ class OtherSetupAdmin(admin.ModelAdmin):
             return qs
         else:
             if currentDp.endswith("临床服务二部"):
-                return qs.filter(Q(DetectionPlatform="内分泌检测平台")|Q(DetectionPlatform="治疗药物检测平台"))
+                return qs.filter(Q(DetectionPlatform="内分泌检测平台")|Q(DetectionPlatform="治疗药物检测平台")|Q(DetectionPlatform="微量营养素检测平台"))
             if currentDp.endswith("临床服务一部"):
                 return qs.filter(Q(DetectionPlatform="微量营养素检测平台")|Q(DetectionPlatform="遗传代谢病检测平台"))
             elif currentDp.endswith("治疗药物检测平台"):

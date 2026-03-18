@@ -639,6 +639,14 @@ def CRRfileread(files,reportinfo,DetectionPlatform,InstrumentPlatform,Instrument
                                         test_conc4=i[4], test_conc5=i[5], mean_conc=i[6], cv_conc=i[7], calresults=i[8]+","+i[9]+","+i[10]+","+i[11]+","+i[12]))
 
             CRR.objects.bulk_create(insert_list)
+    
+    insert_list = []
+    for key, value in CRR_dict.items():
+        for i in value:
+            insert_list.append(CRR(reportinfo=reportinfo, norm=key, Dilution=i[0], test_conc1=i[1], test_conc2=i[2], test_conc3=i[3],
+                                    test_conc4=i[4], test_conc5=i[5], mean_conc=i[6], cv_conc=i[7], calresults=i[8]+","+i[9]+","+i[10]+","+i[11]+","+i[12]))
+
+    CRR.objects.bulk_create(insert_list)
 
     return {"CRR_dict": CRR_dict,"lowvalue":lowvalue,"upvalue":upvalue}
 

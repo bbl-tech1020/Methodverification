@@ -334,6 +334,8 @@ def related_OtherSetup(InstrumentNum,Project,id):
             YXMethod_Dict[file_data.row_values(YXMethod_RowIndex+1)[j]]=[]
             for k in range(YXMethod_RowIndex+2,YXMethod2_RowIndex-2):
                 YXMethod_Dict[file_data.row_values(YXMethod_RowIndex+1)[j]].append(str(file_data.row_values(k)[j]))
+    
+    ic(YXMethod_Dict)
 
     # YXMethod2_Dict内容抓取
     for j in range(ncols):

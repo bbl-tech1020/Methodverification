@@ -553,7 +553,7 @@
         <input hidden = "hidden" value="{{Project}}" name="Project" id='Project'>
         {% if operation == "delete" %}
             <h2 style="color: red;" >请勾选您要删除的验证指标</h2>
-            {% if level == "助理主任" or level == "开发人员" %}
+            {% if level == "助理主任" or level == "开发人员" or level == "主管" %}
                 <div class="deleteall"><input type="checkbox" name="quota" value="all" unchecked> 删除整份报告</div>
             {% else %}
                 <div class="deleteall"><input type="checkbox" name="quota" value="all" unchecked disabled> 删除整份报告</div>
@@ -1080,7 +1080,7 @@
                                             {% endfor %}
 
                                             <div class="maintext">{{InterP_Texts|length|add:1}}) 表{{tablePJindex_start}}
-                                                即为中间精密度数据，重复性精密度CV均小于{{InterP_MaxCV}}%，满足要求。
+                                                即为中间精密度数据，精密度CV均小于{{InterP_MaxCV}}%，满足要求。
                                             </div>
 
                                             <h1 class="table-title">表{{tablePJindex_start}}.尿液有机酸中间精密度实验数据</h1>
@@ -1310,6 +1310,10 @@
                                         {% elif "血斑CAH二级筛查" in Project %}
                                             <div class="maintext">{{PT_Texts|length|add:1}})
                                                 PT实验结果如表{{tablePTindex_start}}-{{tablePTindex_end}}所示，结果表明检测结果均在可接受范围内，说明该方法的正确度满足要求。
+                                            </div>
+                                        {% elif "氨基酸和酰基肉碱" in Project %}
+                                            <div class="maintext">{{PT_Texts|length|add:1}})
+                                                PT实验结果如表{{tablePTindex_start}}-{{tablePTindex_end}}所示，结果表明检测结果判读均一致，说明该方法的正确度满足要求。
                                             </div>
                                         {% else %}
                                             {% if tablePTindex_start == tablePTindex_end %}
@@ -1835,25 +1839,18 @@
                                                 <div class="maintext"> {{forloop.counter}}) {{r|safe}}</div>
                                             {% endfor %}
 
-                                            <!-- <div class="maintext">
-                                                A.验证方案：选取已批准临床报告的3例阳性和2例阴性进行留样复查，对比临床结果是否一致，监测其符合性。
-                                            </div>
-                                            <div class="maintext">
-                                                B.评估总结：此次阴阳性留样复查结果与之前的实验结果相符合，符合率为100%，正确度验证通过。
-                                            </div> -->
-
 
                                             {%for key,value in KSFR_Enddict.items %}  
                                                 {% if "Normal" not in key %}
                                                     <table border="1" cellpadding="16" class="KSFR_Table">
                                                         <tr>
-                                                            <th colspan="6" style="text-align: center;">样本实验号{{key|cut}}复查结果</th>
+                                                            <th colspan="5" style="text-align: center;">样本实验号{{key|cut}}结果</th>
                                                         </tr>
                                                         <tr>
                                                             <th>化合物序列号</th>
                                                             <th>化合物名称</th>
                                                             <th>结果</th>
-                                                            <th>异常标记</th>
+                                                            <!-- <th>异常标记</th> -->
                                                             <th>正常低值</th>
                                                             <th>正常高值</th>
                                                         </tr>
@@ -1862,7 +1859,7 @@
                                                                 <td>{{c.0}}</td>
                                                                 <td>{{c.1}}</td>
                                                                 <td>{{c.2}}</td>
-                                                                <td>{{c.3}}</td>
+                                                                <!-- <td>{{c.3}}</td> -->
                                                                 <td>{{c.4}}</td>
                                                                 <td>{{c.5}}</td>
                                                             </tr>  
@@ -4737,7 +4734,7 @@
         </div>
         <br>
         <div class="col-md-12 d-print-none exportword">
-            <button id="copyBtn" data-clipboard-target="#content" class="btn btn-danger">复制到word</button>
+            <button id="copyBtn" data-clipboard-target="#content" class="btn btn-danger disabled">复制到word</button>
         </div>
     </div>
 {% else %}

@@ -210,7 +210,7 @@ def Carryover_9sample_fileread(files,reportinfo,DetectionPlatform,InstrumentPlat
                 norm = []  # Thermo的原始数据格式为一个化合物一个sheet,获取每个sheet的名字即为norm
                 sheetindex = []  # 需要的化合物所在sheet索引列表
 
-                if Project=='血清IGF-1':
+                if Project=='血清IGF-1' or Project=='末梢血IGF-1':
                     for index in range(len(data.sheet_names())):
                         if data.sheet_names()[index] == 'IGF-1':
                             norm.append(data.sheet_names()[index])
@@ -229,7 +229,7 @@ def Carryover_9sample_fileread(files,reportinfo,DetectionPlatform,InstrumentPlat
                     # 第九行确定samplename和浓度所在列（Thermo的文件格式固定为第九行为字段列名）
                     nameindex = 0
                     concindex = 0
-                    if Project=='血清IGF-1':
+                    if Project=='血清IGF-1' or Project=='末梢血IGF-1':
                         for i in range(len(file_data.row_values(0))):
                             if file_data.row_values(0)[i] == "Filename":
                                 nameindex = i
@@ -247,7 +247,7 @@ def Carryover_9sample_fileread(files,reportinfo,DetectionPlatform,InstrumentPlat
                         error_message = "未规范设置文件列名，请检查并规范设置后重新提交数据!"
                         return {"error_message": error_message}
                     
-                    if Project=='血清IGF-1':
+                    if Project=='血清IGF-1' or Project=='末梢血IGF-1':
                         Systermmark = ['ch1','ch2','ch3','ch4'] 
                         for index2 in range(len(Systermmark)):
                             Carryover_dict[Systermlist[index2]] = {}

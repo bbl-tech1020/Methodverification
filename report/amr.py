@@ -350,7 +350,7 @@ def LOQfileread(files,reportinfo,DetectionPlatform,InstrumentPlatform,Instrument
                     norm = []  # Thermo的原始数据格式为一个化合物一个sheet,获取每个sheet的名字,即为化合物名称
                     sheetindex = []  # 需要的化合物所在sheet索引列表
 
-                    if Project=='血清IGF-1':
+                    if Project=='血清IGF-1' or Project=='末梢血IGF-1':
                         for index in range(len(data.sheet_names())):
                             if data.sheet_names()[index] == 'IGF-1':
                                 norm.append(data.sheet_names()[index])
@@ -371,7 +371,7 @@ def LOQfileread(files,reportinfo,DetectionPlatform,InstrumentPlatform,Instrument
                         theoryconindex=0   #理论浓度索引
                         accuracyindex=0   #回收率索引
 
-                        if Project=='血清IGF-1':
+                        if Project=='血清IGF-1' or Project=='末梢血IGF-1':
                             for i in range(len(file_data.row_values(0))):
                                 if file_data.row_values(0)[i] == "Filename":
                                     nameindex = i

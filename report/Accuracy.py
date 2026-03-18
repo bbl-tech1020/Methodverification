@@ -303,7 +303,7 @@ def PTfileread(files,reportinfo,DetectionPlatform,InstrumentPlatform,InstrumentF
                 norm = []  # Thermo的原始数据格式为一个化合物一个sheet,获取每个sheet的名字,与PTnorm相等的即为需要的sheet
                 sheetindex = []  # 需要的化合物所在sheet索引列表
 
-                if Project=='血清IGF-1':
+                if Project=='血清IGF-1' or Project=='末梢血IGF-1':
                     for index in range(len(data.sheet_names())):
                         if data.sheet_names()[index] == 'IGF-1':
                             norm.append(data.sheet_names()[index])
@@ -322,7 +322,7 @@ def PTfileread(files,reportinfo,DetectionPlatform,InstrumentPlatform,InstrumentF
                     # 第一行确定samplename和浓度所在列
                     nameindex = 0
                     concindex = 0
-                    if Project=='血清IGF-1':
+                    if Project=='血清IGF-1' or Project=='末梢血IGF-1':
                         for i in range(len(file_data.row_values(0))):
                             if file_data.row_values(0)[i] == "Filename":
                                 nameindex = i
@@ -2843,7 +2843,7 @@ def KeepSamplesForReviewfileread(files,reportinfo,DetectionPlatform,InstrumentPl
     for key,value in KSFR_Explanation_dict.items():
         # 检查值是否为None
         if KSFR_Explanation_dict[key] is None:
-            KSFR_Explanation_dict[key] = key.split("_")[0]+'复查结果：两次检测均显示无明显异常，与已批准报告结果一致'
+            KSFR_Explanation_dict[key] = key.split("_")[0]+'结果：两次检测均显示无明显异常，临床符合性一致;'
 
     for key,value in KSFR_Explanation_dict.items():
         exists = KeepSamplesForReviewMainTable.objects.filter(reportinfo=reportinfo, Experimentnum=key, Explanation=value).exists()

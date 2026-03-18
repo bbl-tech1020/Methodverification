@@ -552,7 +552,7 @@ def get_generation_page(request):
         elif currentplatform=="临床服务一部":
             data = ReportInfo.objects.filter(Q(DetectionPlatform="微量营养素检测平台") | Q(DetectionPlatform="治疗药物检测平台"))
         elif currentplatform=="临床服务二部":
-            data = ReportInfo.objects.filter(Q(DetectionPlatform="治疗药物检测平台") | Q(DetectionPlatform="内分泌检测平台"))
+            data = ReportInfo.objects.filter(Q(DetectionPlatform="治疗药物检测平台") | Q(DetectionPlatform="内分泌检测平台")| Q(DetectionPlatform="微量营养素检测平台"))
         elif currentplatform=="内分泌检测平台&研发与创新平台":
             data = ReportInfo.objects.filter(Q(DetectionPlatform="内分泌检测平台") | Q(DetectionPlatform="研发与创新平台"))
         else:
@@ -629,12 +629,8 @@ def get_report_page(request, id, operation):
     Digitsdict = {}
 
     # 25OHD项目的有效位数，PT可接受标准处仅设置一个25OHD化合物
-    if Project =="25OHD":
+    if Project =="25OHD" or Project =="末梢血25OHD":
         UnitsNorm = ['25OHD2','25OHD3']
-        # if InstrumentNum =='FXS-YZ21' or InstrumentNum =='FXS-YZ06' or InstrumentNum =='FXS-YZ07' or InstrumentNum =='FXS-YZ22' or InstrumentNum =='FXS-YZ18':
-        #     UnitsNorm = ['25OHD2','25OHD3']
-        # else:
-        #     UnitsNorm = ['25-OH-D2','25-OH-D3']
     elif Project =="AD-质谱法":
         UnitsNorm = ['25-OH-D2','25-OH-D3','VA']
     elif Project =="PTAD-25OHD":
@@ -659,9 +655,9 @@ def get_report_page(request, id, operation):
 
     for i in range(len(UnitsNorm)):
         Digitsdict[UnitsNorm[i]] = DigitsList[i]
+    
 
-    # 报告显示时，不强制设置每个化合物的小数位数
-    # Digitsdict = {}
+
 
     
     try:
@@ -851,10 +847,16 @@ def get_report_page(request, id, operation):
             for index, item in enumerate(KeepSamplesForReviewDetailTable_data):
                 KSFR_Enddict[i.Experimentnum]['ROW'+str(index)] = [item.SerialNumber,item.CompoundName,item.Result,item.AbnormalFlag,item.NormalLowValue,item.NormalHighValue]
 
-    
     ic(KSFR_Explanation_dict)
     ic(KSFR_Enddict)
     ic(KeepSamplesForReviewDetail_NPBPrecords)
+
+    for key, value in KSFR_Explanation_dict.items():
+        KSFR_Explanation_dict[key] = (
+            value.replace("与已批准报告结果一致；", "临床符合性一致；")
+                .replace("复查结果", "结果")
+                .replace("与已批准报告结果一致", "临床符合性一致；")
+        )
 
     if KSFR_Enddict or KeepSamplesForReviewDetail_NPBPrecords:
         KeepSamplesForReviewindex += 1
@@ -1499,7 +1501,7 @@ def get_reportoperate_page(request,id):
             elif currentplatform=="临床服务一部":
                 data = ReportInfo.objects.filter(Q(DetectionPlatform="微量营养素检测平台") | Q(DetectionPlatform="遗传代谢病检测平台"))
             elif currentplatform=="临床服务二部":
-                data = ReportInfo.objects.filter(Q(DetectionPlatform="治疗药物检测平台") | Q(DetectionPlatform="内分泌检测平台"))
+                data = ReportInfo.objects.filter(Q(DetectionPlatform="治疗药物检测平台") | Q(DetectionPlatform="内分泌检测平台")| Q(DetectionPlatform="微量营养素检测平台"))
             else:
                 data = ReportInfo.objects.all()
         except:
@@ -2952,7 +2954,7 @@ def returnback(request):
         elif currentplatform=="临床服务一部":
             data = ReportInfo.objects.filter(Q(DetectionPlatform="微量营养素检测平台") | Q(DetectionPlatform="遗传代谢病检测平台"))
         elif currentplatform=="临床服务二部":
-            data = ReportInfo.objects.filter(Q(DetectionPlatform="治疗药物检测平台") | Q(DetectionPlatform="内分泌检测平台"))
+            data = ReportInfo.objects.filter(Q(DetectionPlatform="治疗药物检测平台") | Q(DetectionPlatform="内分泌检测平台")| Q(DetectionPlatform="微量营养素检测平台"))
         elif currentplatform=="内分泌检测平台&研发与创新平台":
             data = ReportInfo.objects.filter(Q(DetectionPlatform="内分泌检测平台") | Q(DetectionPlatform="研发与创新平台"))
         else:
@@ -3068,7 +3070,7 @@ def submitcheck(request, id, checklevel):
         elif currentplatform=="临床服务一部":
             data = ReportInfo.objects.filter(Q(DetectionPlatform="微量营养素检测平台") | Q(DetectionPlatform="遗传代谢病检测平台"))
         elif currentplatform=="临床服务二部":
-            data = ReportInfo.objects.filter(Q(DetectionPlatform="治疗药物检测平台") | Q(DetectionPlatform="内分泌检测平台"))
+            data = ReportInfo.objects.filter(Q(DetectionPlatform="治疗药物检测平台") | Q(DetectionPlatform="内分泌检测平台")| Q(DetectionPlatform="微量营养素检测平台"))
         elif currentplatform=="内分泌检测平台&研发与创新平台":
             data = ReportInfo.objects.filter(Q(DetectionPlatform="内分泌检测平台") | Q(DetectionPlatform="研发与创新平台"))
         else:
